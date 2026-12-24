@@ -1,0 +1,27 @@
+name: Prueba de voz DaveFX
+on:
+  push:
+    paths: ['.github/workflows/prueba-voz.yml']
+  workflow_dispatch:
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install huggingface_hub piper-tts
+      - name: Descargar modelo y generar audio
+        run: |
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          import subprocess
+          repo='rhasspy/piper-voices'
+          rev='cf910fb'
+          model='es/es_ES/davefx/medium/es_ES-davefx-medium.onnx'
+          hf_hub_download(repo,model+'.json',revision=rev)
+          path=hf_hub_download(repo,model,revision=rev)
+          subprocess.run(['python','-m','piper','-m',path,'-f','davefx.wav','--','Hola. Bienvenidos a Desafío Mental. ¿Cuánto es cuarenta y siete más ocho? Tienes cinco segundos para pensar. La respuesta es cincuenta y cinco.'],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-davefx
+          path: davefx.wav
