@@ -10,11 +10,12 @@ r=random.Random(a.semilla)
 out=pathlib.Path('salida'); out.mkdir(exist_ok=True)
 w,h=(720,1280) if a.formato=='short' else (1280,720)
 font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',54)
-model_repo='mathigatti/piper-es_AR-daniela-medium'
-files=HfApi().list_repo_files(model_repo)
-model=next(f for f in files if f.endswith('.onnx'))
-hf_hub_download(model_repo, model+'.json')
-model_path=hf_hub_download(model_repo, model)
+# DaveFX medium: CC0 dataset and CC0 base. Pin the verified retraining.
+model_repo='rhasspy/piper-voices'
+revision='cf910fb'
+model='es/es_ES/davefx/medium/es_ES-davefx-medium.onnx'
+hf_hub_download(model_repo, model+'.json', revision=revision)
+model_path=hf_hub_download(model_repo, model, revision=revision)
 def wrap(s,limit=24):
     words=s.split(); lines=['']
     for word in words:
